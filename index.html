@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#f6f8f6">
+<title>NutriTrack</title>
+<style>
+:root{--bg:#f6f8f6;--surface:#fff;--ink:#202923;--muted:#69756d;--line:#e3e9e4;--green:#477b5b;--pale:#eaf2ec;--shadow:0 8px 28px #2036290b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:1050px;margin:auto;padding:16px 20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;font-size:21px;letter-spacing:-.6px}.brand span{color:var(--green)}nav{display:flex;gap:7px;flex-wrap:wrap}
+button,.tab{border:0;border-radius:10px;padding:10px 13px;background:var(--pale);color:#31563d;font-weight:650;cursor:pointer}
+button.primary{background:var(--green);color:white}button.ghost{background:#f3f5f3;color:var(--ink)}button:focus,input:focus,textarea:focus,select:focus{outline:2px solid #8ab69a;outline-offset:2px}
+main{max-width:1050px;margin:26px auto;padding:0 20px 50px}.view{display:none}.view.active{display:block}
+h1{font-size:27px;letter-spacing:-.8px;margin:0 0 4px}h2{font-size:18px;margin:0 0 13px}p.sub{color:var(--muted);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:var(--pale);border-radius:13px;padding:14px}.stat strong{display:block;font-size:24px}.stat small{color:var(--muted)}
+label{display:block;font-weight:650;font-size:13px;margin:12px 0 5px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--ink);font:inherit}
+textarea{min-height:70px;resize:vertical}.row{display:flex;gap:10px;align-items:end}.row>*{flex:1}.meal{border-top:1px solid var(--line);padding:13px 0}.meal:first-of-type{border-top:0}
+.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;background:var(--pale);padding:4px 9px;border-radius:30px;font-size:12px;color:#31563d}
+.food-result{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted)}
+canvas{width:100%;height:220px;display:block}.empty{padding:24px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:700px){.wrap{padding:12px 15px}main{padding:0 14px 35px}.top{align-items:flex-start;flex-direction:column}.grid{gap:12px}.span-8,.span-6,.span-4{grid-column:span 12}.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:24px}.row{flex-direction:column;align-items:stretch}.row>*{width:100%}nav{width:100%}nav button{flex:1;padding:9px 6px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div class="brand">Nutri<span>Track</span></div><nav>
+<button class="tab" data-view="today">Mi día</button><button class="tab" data-view="calendar">Calendario</button><button class="tab" data-view="history">Historial</button><button class="tab" data-view="profile">Perfil</button>
+</nav></div></header>
+<main>
+<section id="today" class="view active">
+<h1>Tu registro diario</h1><p class="sub">Un vistazo amable a tus hábitos de hoy.</p>
+<div class="grid">
+<div class="card span-12"><div class="row"><div><label for="entryDate">Fecha del registro</label><input id="entryDate" type="date"></div><div><label for="water">Vasos de agua</label><input id="water" type="number" min="0" max="50" value="0"></div><div><button class="primary" id="saveDay">Guardar día</button></div></div></div>
+<div class="card span-8"><h2>¿Qué comiste?</h2>
+<div id="meals"></div>
+<div class="muted">Escribe lo que comiste y, si puedes, una cantidad aproximada. No hace falta que sea perfecto.</div>
+</div>
+<div class="card span-4"><h2>Resumen estimado</h2><div class="stats" style="grid-template-columns:1fr 1fr">
+<div class="stat"><strong id="protein">—</strong><small>Proteína (g)</small></div><div class="stat"><strong id="calcium">—</strong><small>Calcio (mg)</small></div><div class="stat"><strong id="iron">—</strong><small>Hierro (mg)</small></div><div class="stat"><strong id="fiber">—</strong><small>Fibra (g)</small></div></div><p class="muted">Cifras orientativas de alimentos identificados; pueden variar por porción y preparación.</p></div>
+<div class="card span-12"><h2>Buscar un alimento</h2><p class="muted">Busca en la lista de ejemplo y añádelo a una comida. También puedes registrar cualquier alimento manualmente.</p>
+<div class="row"><div><label for="foodSearch">Alimento</label><input id="foodSearch" placeholder="Ej. leche, huevo, frijoles"></div><div><label for="foodMeal">Añadir a</label><select id="foodMeal"><option>Desayuno</option><option>Comida</option><option>Cena</option><option>Tentempié</option></select></div><div><button id="addFood" class="primary">Añadir</button></div></div><div id="foodResults"></div></div>
+</div>
+</section>
+<section id="calendar" class="view"><h1>Calendario</h1><p class="sub">Consulta qué días guardaste un registro.</p><div class="card"><div class="row"><div><label for="monthPick">Mes</label><input type="month" id="monthPick"></div></div><div id="calendarList"></div></div></section>
+<section id="history" class="view"><h1>Tu historial</h1><p class="sub">Observa la constancia de tus registros y tus hábitos a lo largo del tiempo.</p><div class="grid"><div class="card span-12"><h2>Vasos de agua por día</h2><canvas id="waterChart" width="900" height="220"></canvas></div><div class="card span-12"><h2>Registros recientes</h2><div id="historyTable"></div></div></div></section>
+<section id="profile" class="view"><h1>Tu perfil</h1><p class="sub">Estos datos sirven para adaptar la experiencia. Puedes dejar campos opcionales en blanco.</p><div class="card"><div class="grid"><div class="span-6"><label for="age">Edad</label><input id="age" type="number" min="1" max="120" placeholder="Años"></div><div class="span-6"><label for="height">Estatura (cm)</label><input id="height" type="number" min="50" max="250" placeholder="Centímetros"></div><div class="span-6"><label for="weight">Peso (kg) — opcional</label><input id="weight" type="number" min="1" max="500" step=".1" placeholder="Kilogramos"></div><div class="span-6"><label for="reminder">Hora de recordatorio</label><input id="reminder" type="time" value="20:00"></div><div class="span-12"><button id="saveProfile" class="primary">Guardar perfil</button> <button id="enableReminder" class="ghost">Activar recordatorio</button><p class="muted">El peso no se usa para calificar tu alimentación ni generar metas. Tus datos se guardan en este dispositivo.</p></div></div></div></section>
+</main><footer>NutriTrack · Registro orientativo, sin juicios ni metas de peso.</footer>
+<script>
+const foods={
+'leche':{p:8,c:300,i:0,f:0},'yogur natural':{p:6,c:200,i:0,f:0},'queso':{p:7,c:200,i:0,f:0},'huevo':{p:6,c:28,i:1,f:0},'frijoles':{p:8,c:50,i:2.5,f:7},'lentejas':{p:9,c:19,i:3.3,f:8},'pollo':{p:27,c:15,i:1,f:0},'atún':{p:25,c:10,i:1,f:0},'avena':{p:5,c:20,i:1.4,f:4},'plátano':{p:1,c:6,i:.3,f:3},'espinaca':{p:3,c:99,i:2.7,f:2},'almendras':{p:6,c:75,i:1,f:3.5},'tortilla de maíz':{p:2,c:40,i:.5,f:1.5},'arroz cocido':{p:3,c:10,i:.2,f:.5},'brócoli':{p:3,c:47,i:.7,f:2.5}
+};
+const mealsNames=['Desayuno','Comida','Cena','Tentempié'];
+let data=JSON.parse(localStorage.getItem('nutritrack_days')||'{}'), profile=JSON.parse(localStorage.getItem('nutritrack_profile')||'{}');
+const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
+$('entryDate').value=today();$('monthPick').value=today().slice(0,7);
+function blank(){return {water:0,meals:{'Desayuno':'','Comida':'','Cena':'','Tentempié':''},items:[]}}
+function current(){return data[$('entryDate').value]||blank()}
+function save(){localStorage.setItem('nutritrack_days',JSON.stringify(data))}
+function renderMeals(){let d=current();$('water').value=d.water||0;$('meals').innerHTML=mealsNames.map(m=>`<div class="meal"><label>${m}</label><textarea data-meal="${m}" placeholder="¿Qué alimentos y cantidades?">${esc(d.meals[m]||'')}</textarea></div>`).join('');document.querySelectorAll('[data-meal]').forEach(t=>t.addEventListener('input',()=>{let x=current();x.meals[t.dataset.meal]=t.value;data[$('entryDate').value]=x;save();calc()}));calc()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function calc(){let items=current().items||[],tot={p:0,c:0,i:0,f:0};items.forEach(x=>{let z=foods[x.name];if(z)Object.keys(tot).forEach(k=>tot[k]+=z[k]*(x.portion||1))});$('protein').textContent=tot.p?tot.p.toFixed(1):'—';$('calcium').textContent=tot.c?Math.round(tot.c):'—';$('iron').textContent=tot.i?tot.i.toFixed(1):'—';$('fiber').textContent=tot.f?tot.f.toFixed(1):'—'}
+$('entryDate').addEventListener('change',renderMeals);$('water').addEventListener('change',()=>{let d=current();d.water=Math.max(0,Number($('water').value)||0);data[$('entryDate').value]=d;save()});
+$('saveDay').onclick=()=>{let d=current();d.water=Math.max(0,Number($('water').value)||0);document.querySelectorAll('[data-meal]').forEach(t=>d.meals[t.dataset.meal]=t.value);data[$('entryDate').value]=d;save();alert('Registro guardado en este dispositivo.');renderCalendar();renderHistory()};
+function showFoods(){let q=$('foodSearch').value.toLowerCase().trim();let hits=Object.keys(foods).filter(n=>n.includes(q)&&q);$('foodResults').innerHTML=hits.slice(0,7).map(n=>`<div class="food-result"><span>${n}</span><span class="muted">Proteína ${foods[n].p} g · Calcio ${foods[n].c} mg</span></div>`).join('')||'<p class="muted">Escribe el nombre de un alimento de la lista de ejemplo.</p>'}
+$('foodSearch').addEventListener('input',showFoods);
+$('addFood').onclick=()=>{let n=$('foodSearch').value.toLowerCase().trim();if(!foods[n]){alert('Ese alimento no está en la lista de ejemplo. Puedes anotarlo en la comida manualmente.');return}let d=current();d.items=d.items||[];d.items.push({name:n,meal:$('foodMeal').value,portion:1});data[$('entryDate').value]=d;save();$('foodSearch').value='';showFoods();calc();alert('Alimento añadido como una porción de referencia.');};
+function renderCalendar(){let m=$('monthPick').value||today().slice(0,7),days=Object.keys(data).filter(k=>k.startsWith(m)).sort();$('calendarList').innerHTML=days.length?'<table><tr><th>Fecha</th><th>Agua</th><th>Comidas registradas</th></tr>'+days.map(k=>`<tr><td>${k}</td><td>${data[k].water||0} vasos</td><td>${mealsNames.filter(n=>(data[k].meals[n]||'').trim()).length} de 4</td></tr>`).join('')+'</table>':'<div class="empty">Todavía no hay registros guardados para este mes.</div>'}
+$('monthPick').onchange=renderCalendar;
+function renderHistory(){let days=Object.keys(data).sort().slice(-14);$('historyTable').innerHTML=days.length?'<table><tr><th>Fecha</th><th>Agua</th><th>Comidas anotadas</th></tr>'+days.reverse().map(k=>`<tr><td>${k}</td><td>${data[k].water||0}</td><td>${mealsNames.filter(n=>(data[k].meals[n]||'').trim()).length}/4</td></tr>`).join('')+'</table>':'<div class="empty">Tus registros aparecerán aquí cuando guardes tu primer día.</div>';let c=$('waterChart'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);if(!days.length){ctx.fillStyle='#69756d';ctx.fillText('Aún no hay datos para mostrar',25,100);return}let vals=days.map(k=>data[k].water||0),max=Math.max(5,...vals);ctx.strokeStyle='#dce5de';ctx.beginPath();ctx.moveTo(35,15);ctx.lineTo(35,185);ctx.lineTo(880,185);ctx.stroke();vals.forEach((v,i)=>{let x=55+i* (800/Math.max(1,vals.length-1)),h=v/max*145;ctx.fillStyle='#6d9a79';ctx.fillRect(x-12,185-h,24,h);ctx.fillStyle='#536057';ctx.font='12px system-ui';ctx.fillText(String(v),x-5,176-h);ctx.fillText(days[i].slice(5),x-17,207)})}
+function loadProfile(){['age','height','weight','reminder'].forEach(k=>{if(profile[k]!==undefined)$(k).value=profile[k]})}
+$('saveProfile').onclick=()=>{profile={age:$('age').value,height:$('height').value,weight:$('weight').value,reminder:$('reminder').value};localStorage.setItem('nutritrack_profile',JSON.stringify(profile));alert('Perfil guardado en este dispositivo.')};
+$('enableReminder').onclick=async()=>{if(!('Notification'in window)){alert('Tu navegador no admite notificaciones.');return}let p=await Notification.requestPermission();if(p==='granted'){alert('Permiso activado. Mantén NutriTrack abierta para que pueda mostrar el recordatorio a la hora elegida.');schedule()}};
+function schedule(){let [h,m]=($('reminder').value||'20:00').split(':').map(Number);let now=new Date(),next=new Date();next.setHours(h,m,0,0);if(next<=now)next.setDate(next.getDate()+1);setTimeout(()=>{if(Notification.permission==='granted')new Notification('NutriTrack',{body:'Si todavía no lo hiciste, puedes registrar tus comidas y agua de hoy.'});schedule()},next-now)}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(b.dataset.view).classList.add('active');if(b.dataset.view==='calendar')renderCalendar();if(b.dataset.view==='history')renderHistory()});
+loadProfile();renderMeals();renderCalendar();renderHistory();showFoods();
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
+</body></html>

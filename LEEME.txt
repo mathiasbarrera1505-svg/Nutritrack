@@ -1,0 +1,5 @@
+NutriTrack — paquete inicial PWA
+
+Incluye index.html, manifest.webmanifest, sw.js e iconos 192/512.
+
+Debe publicarse en HTTPS antes de instalarse como PWA. La caché permite conservar la interfaz tras la primera carga; no implementa cuentas ni sincronización en la nube. Los registros actuales permanecen en el almacenamiento local del navegador. Antes de publicarla para adolescentes, habrá que revisar las políticas de Google Play, privacidad y protección de menores.
